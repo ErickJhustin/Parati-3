@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una carta para ti ❤️</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center,#321018,#13090d 55%,#050505);
+  font-family: Georgia,serif;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.background-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  background: #a90025;
+  filter: blur(130px);
+  opacity: .2;
+  border-radius: 50%;
+  animation: glow 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes glow {
+  to { transform: scale(1.5); opacity: .35; }
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(white 1px,transparent 1px),
+    radial-gradient(#777 1px,transparent 1px);
+  background-size: 90px 90px,140px 140px;
+  background-position: 10px 20px,50px 70px;
+  opacity: .25;
+}
+
+/* CARITAS FLOTANTES ROJAS */
+
+.floating-faces {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.floating-faces span {
+  position: absolute;
+  color: #ff263f;
+  font-family: Georgia,serif;
+  font-weight: bold;
+  font-size: clamp(13px,2vw,20px);
+  white-space: nowrap;
+  text-shadow:
+    0 0 5px #ff001e,
+    0 0 12px #ff1744,
+    0 0 24px #e6002e,
+    0 0 38px #a90025;
+  opacity: .85;
+  animation:
+    faceFloat var(--speed) ease-in-out infinite alternate,
+    faceGlow 2.5s ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+.floating-faces span:nth-child(1) {
+  top: 13%; left: 8%;
+}
+.floating-faces span:nth-child(2) {
+  top: 24%; right: 9%;
+}
+.floating-faces span:nth-child(3) {
+  top: 47%; left: 4%;
+}
+.floating-faces span:nth-child(4) {
+  top: 66%; right: 7%;
+}
+.floating-faces span:nth-child(5) {
+  bottom: 12%; left: 17%;
+}
+.floating-faces span:nth-child(6) {
+  top: 9%; right: 29%;
+}
+.floating-faces span:nth-child(7) {
+  bottom: 19%; right: 25%;
+}
+.floating-faces span:nth-child(8) {
+  top: 78%; left: 8%;
+}
+.floating-faces span:nth-child(9) {
+  top: 36%; right: 17%;
+}
+.floating-faces span:nth-child(10) {
+  bottom: 8%; right: 12%;
+}
+
+@keyframes faceFloat {
+  from {
+    transform: translateY(0) rotate(-7deg) scale(.95);
+  }
+  to {
+    transform: translateY(-19px) rotate(7deg) scale(1.08);
+  }
+}
+
+@keyframes faceGlow {
+  from {
+    opacity: .5;
+    filter: brightness(.8);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+}
+
+/* SOBRE */
+
+.scene {
+  position: relative;
+  width: 300px;
+  height: 220px;
+  perspective: 1000px;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.envelope {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 170px;
+  background: linear-gradient(145deg,#a80025,#590014);
+  border-radius: 5px;
+  box-shadow: 0 15px 45px #0009,0 0 25px #d0003540;
+}
+
+.envelope:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(35deg,transparent 49%,#d21b3d 50%,transparent 51%);
+  z-index: 3;
+}
+
+.envelope:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(-35deg,transparent 49%,#8c001e 50%,transparent 51%);
+  z-index: 3;
+}
+
+.flap {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 150px solid transparent;
+  border-right: 150px solid transparent;
+  border-top: 110px solid transparent;
+  transform-origin: top;
+  transition: transform 1s ease;
+}
+
+.seal {
+  position: absolute;
+  z-index: 7;
+  top: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,#ff6b7e,#a00024 75%);
+  box-shadow: 0 0 15px #ff174455,inset 0 2px 5px #ffffff50;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  transition: opacity .4s;
+}
+
+.letter-preview {
+  position: absolute;
+  width: 85%;
+  height: 150px;
+  left: 7.5%;
+  bottom: 20px;
+  z-index: 2;
+  border-radius: 5px;
+  background: linear-gradient(135deg,#fffaf1,#e8d8c5);
+  transition: transform 1.2s ease;
+}
+
+.scene.opened .flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.scene.opened .seal {
+  opacity: 0;
+}
+
+.scene.opened .letter-preview {
+  transform: translateY(-120px);
+}
+
+.hint {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: 240px;
+  color: #ffd5dc;
+  font-size: 15px;
+  letter-spacing: 2px;
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .45; }
+}
+
+/* CARTA */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #000c;
+  backdrop-filter: blur(9px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s;
+  padding: 14px;
+}
+
+.overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.letter-card {
+  position: relative;
+  width: min(460px,100%);
+  max-height: 88vh;
+  max-height: 88dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 30px 32px 25px;
+  border-radius: 12px;
+  color: #3d2020;
+  background:
+    radial-gradient(ellipse at top left,#fffdf6 0%,transparent 60%),
+    radial-gradient(ellipse at bottom right,#e6cfb9 0%,transparent 65%),
+    linear-gradient(145deg,#fff9ec,#ead8c1);
+  box-shadow:
+    0 0 15px #d6003825,
+    0 0 45px #d6003830,
+    0 25px 80px #000;
+  transform: translateY(60px) scale(.88);
+  transition: transform .8s cubic-bezier(.2,.8,.2,1);
+  overflow: hidden;
+}
+
+.overlay.show .letter-card {
+  transform: translateY(0) scale(1);
+}
+
+.letter-card:before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid #b98b64;
+  border-radius: 7px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.letter-card:after {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border: 1px solid #bd967044;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.letter-card > * {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+/* DECORACIONES */
+
+.top-decoration {
+  text-align: center;
+  color: #a9002a;
+  font-size: 15px;
+  letter-spacing: 7px;
+  margin-bottom: 12px;
+}
+
+.heart-emblem {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: white;
+  background: radial-gradient(circle at 35% 30%,#ff627c,#a00026 75%);
+  box-shadow: 0 4px 15px #a0002540,0 0 15px #d0003530;
+}
+
+.eyebrow {
+  text-align: center;
+  color: #a77c66;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+}
+
+h1 {
+  text-align: center;
+  font-weight: normal;
+  color: #950023;
+  font-size: 29px;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  text-align: center;
+  color: #97736b;
+  font-size: 13px;
+  font-style: italic;
+  margin-bottom: 17px;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 5px 17px;
+  color: #b3002c;
+  font-size: 13px;
+}
+
+.separator:before,
+.separator:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg,transparent,#c8a58a);
+}
+
+.separator:after {
+  background: linear-gradient(90deg,#c8a58a,transparent);
+}
+
+/* TEXTO */
+
+.message {
+  width: 100%;
+  min-height: 100px;
+  max-height: 38vh;
+  max-height: 38dvh;
+  flex: 0 1 auto;
+  flex-shrink: 1;
+  padding: 0 9px;
+  font-size: 15px;
+  line-height: 1.85;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  color: #4b3430;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #b98b64 transparent;
+  overscroll-behavior: contain;
+}
+
+.message::-webkit-scrollbar {
+  width: 4px;
+}
+
+.message::-webkit-scrollbar-thumb {
+  background: #bd9670;
+  border-radius: 10px;
+}
+
+.message::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.message::first-letter {
+  color: #a00026;
+  font-size: 19px;
+}
+
+/* PIE */
+
+.bottom-decoration {
+  text-align: center;
+  margin-top: 15px;
+  color: #a9002a;
+  letter-spacing: 6px;
+  font-size: 14px;
+}
+
+.signature {
+  text-align: right;
+  margin-top: 12px;
+  padding-right: 8px;
+  color: #8e1630;
+  font-size: 20px;
+  font-style: italic;
+}
+
+.signature small {
+  display: block;
+  font-family: Arial,sans-serif;
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #a88a78;
+  margin-bottom: 5px;
+}
+
+/* BOTON */
+
+.close {
+  display: block;
+  margin: 19px auto 0;
+  padding: 11px 27px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#d71940,#790019);
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px #a0002440;
+  transition: transform .25s,box-shadow .25s;
+}
+
+.close:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px #a0002460;
+}
+
+/* CORAZONES */
+
+.heart-float {
+  position: fixed;
+  z-index: 20;
+  left: var(--x);
+  top: var(--y);
+  color: var(--heart-color);
+  font-size: var(--size);
+  pointer-events: none;
+  line-height: 1;
+  text-shadow: 0 0 5px #ff193e,0 0 12px #ed002f,0 0 25px #b00025;
+  animation: heartFly var(--duration) cubic-bezier(.18,.68,.32,1) forwards;
+}
+
+@keyframes heartFly {
+  0% {
+    transform: translate(-50%,-50%) scale(.2) rotate(-15deg);
+    opacity: 0;
+  }
+  15% { opacity: 1; }
+  75% { opacity: .9; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))
+      scale(var(--end-scale)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* DESTELLOS */
+
+.spark {
+  position: fixed;
+  z-index: 19;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 5px white,0 0 12px white;
+  pointer-events: none;
+  animation: sparkFly var(--duration) ease-out forwards;
+}
+
+.spark.dark {
+  background: #090909;
+  box-shadow: 0 0 4px white,0 0 9px #000,0 0 15px #000;
+}
+
+@keyframes sparkFly {
+  0% {
+    transform: translate(-50%,-50%) scale(.2);
+    opacity: 0;
+  }
+  20% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.1);
+    opacity: 0;
+  }
+}
+
+/* MOVILES */
+
+@media(max-width:420px) {
+  .letter-card {
+    width: 100%;
+    padding: 26px 23px 22px;
+    max-height: 90dvh;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .message {
+    font-size: 14px;
+    line-height: 1.8;
+    max-height: 40dvh;
+    padding: 0 7px;
+  }
+
+  .heart-emblem {
+    width: 48px;
+    height: 48px;
+  }
+
+  .floating-faces span {
+    font-size: 13px;
+  }
+
+  .floating-faces span:nth-child(3),
+  .floating-faces span:nth-child(8) {
+    display: none;
+  }
+}
+
+/* PANTALLAS BAJAS */
+
+@media(max-height:650px) {
+  .letter-card {
+    max-height: 94dvh;
+    padding-top: 19px;
+    padding-bottom: 16px;
+  }
+
+  .top-decoration {
+    margin-bottom: 7px;
+  }
+
+  .heart-emblem {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    margin-bottom: 10px;
+  }
+
+  .separator {
+    margin-bottom: 10px;
+  }
+
+  .message {
+    min-height: 75px;
+    max-height: 34dvh;
+  }
+
+  .bottom-decoration {
+    margin-top: 9px;
+  }
+
+  .signature {
+    margin-top: 7px;
+  }
+
+  .close {
+    margin-top: 12px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .floating-faces span {
+    animation: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-glow"></div>
+<div class="stars"></div>
+
+<!-- CARITAS ALREDEDOR -->
+<div class="floating-faces" aria-hidden="true">
+  <span style="--speed:4s;--delay:0s">♡ UwU ♡</span>
+  <span style="--speed:5s;--delay:.8s">:3</span>
+  <span style="--speed:4.5s;--delay:1.2s">✧ &gt;.&lt; ✧</span>
+  <span style="--speed:5.5s;--delay:.4s">♡ :3 ♡</span>
+  <span style="--speed:4.2s;--delay:1.5s">UwU</span>
+  <span style="--speed:5s;--delay:2s">✧ ^w^ ✧</span>
+  <span style="--speed:4.8s;--delay:.6s">♡</span>
+  <span style="--speed:5.2s;--delay:1.8s">&gt;w&lt;</span>
+  <span style="--speed:4.6s;--delay:1s">:3 ♡</span>
+  <span style="--speed:5.4s;--delay:2.2s">UwU ✧</span>
+</div>
+
+<div class="scene" id="scene" onclick="openGift()">
+  <div class="letter-preview"></div>
+  <div class="envelope"></div>
+  <div class="flap"></div>
+  <div class="seal">♥</div>
+  <div class="hint" id="hint">TOCA PARA ABRIR ♡</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="letter-card">
+
+    <div class="top-decoration">✦ · · · ✦</div>
+
+    <div class="heart-emblem">♥</div>
+
+    <div class="eyebrow">Un pequeño detalle para ti</div>
+
+    <h1>Para alguien especial</h1>
+
+    <div class="subtitle">Con cariño, en esta Navidad</div>
+
+    <div class="separator">♡</div>
+
+    <div class="message" id="message"></div>
+
+    <div class="bottom-decoration">✧ ♡ ✧</div>
+
+    <div class="signature">
+      <small>CON MUCHO CARIÑO</small>
+      Para ti ❤️
+    </div>
+
+    <button class="close" onclick="closeGift(event)">
+      Cerrar carta
+    </button>
+
+  </div>
+</div>
+
+<script>
+const scene = document.getElementById("scene");
+const overlay = document.getElementById("overlay");
+const hint = document.getElementById("hint");
+const message = document.getElementById("message");
+
+let opened = false;
+let typingTimer;
+
+const letterText = `Feliz Navidad. ❤️
+
+Quería preparar algo especial para ti, aunque sea un pequeño detalle hecho desde aquí.
+
+A veces no hacen falta grandes regalos para demostrar cuánto significa alguien. A veces basta con dedicar un poquito de tiempo, pensar en esa persona y crear algo que pueda sacarle una sonrisa.
+
+Espero que esta Navidad te regale momentos bonitos, mucha tranquilidad y razones para seguir sonriendo.
+
+Y si pudiera pedir un deseo, sería que nunca te falten motivos para sentirte querida, valorada y especial.
+
+Gracias por formar parte de mis días y por todos esos pequeños momentos que, sin darte cuenta, hacen que todo sea un poquito más bonito.
+
+Que esta carta te recuerde lo especial que eres. ❤️`;
+
+function typeLetter() {
+  clearTimeout(typingTimer);
+  message.textContent = "";
+
+  let i = 0;
+
+  function write() {
+    if (i < letterText.length) {
+      message.textContent += letterText.charAt(i++);
+      message.scrollTop = message.scrollHeight;
+      typingTimer = setTimeout(write,25);
+    }
+  }
+
+  write();
+}
+
+function flyingHearts(amount = 35) {
+  const colors = ["#e6002e","#ff1744","#b80028"];
+
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+
+  for (let i = 0; i < amount; i++) {
+    const heart = document.createElement("span");
+
+    heart.className = "heart-float";
+    heart.textContent = Math.random() > .15 ? "♥" : "♡";
+
+    heart.style.setProperty("--x",
+      (centerX + Math.random() * 100 - 50) + "px");
+
+    heart.style.setProperty("--y",
+      (centerY + Math.random() * 80 - 40) + "px");
+
+    heart.style.setProperty("--dx",
+      (Math.random() * window.innerWidth * .9 - window.innerWidth * .45) + "px");
+
+    heart.style.setProperty("--dy",
+      (-100 - Math.random() * window.innerHeight * .6) + "px");
+
+    heart.style.setProperty("--size",
+      (15 + Math.random() * 24) + "px");
+
+    heart.style.setProperty("--duration",
+      (2.7 + Math.random() * 2) + "s");
+
+    heart.style.setProperty("--end-scale",
+      .7 + Math.random() * .7);
+
+    heart.style.setProperty("--spin",
+      (Math.random() * 70 - 35) + "deg");
+
+    heart.style.setProperty("--heart-color",
+      colors[Math.floor(Math.random() * colors.length)]);
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(),5000);
+  }
+
+  for (let i = 0; i < amount * 2; i++) {
+    const spark = document.createElement("span");
+
+    spark.className = "spark";
+
+    if (Math.random() > .6) {
+      spark.classList.add("dark");
+    }
+
+    spark.style.setProperty("--x",
+      (centerX + Math.random() * 100 - 50) + "px");
+
+    spark.style.setProperty("--y",
+      (centerY + Math.random() * 80 - 40) + "px");
+
+    spark.style.setProperty("--dx",
+      (Math.random() * window.innerWidth * .9 - window.innerWidth * .45) + "px");
+
+    spark.style.setProperty("--dy",
+      (-80 - Math.random() * window.innerHeight * .6) + "px");
+
+    spark.style.setProperty("--size",
+      (2 + Math.random() * 4) + "px");
+
+    spark.style.setProperty("--duration",
+      (2 + Math.random() * 2) + "s");
+
+    document.body.appendChild(spark);
+
+    setTimeout(() => spark.remove(),4500);
+  }
+}
+
+function openGift() {
+  if (opened) return;
+
+  opened = true;
+
+  scene.classList.add("opened");
+  hint.style.opacity = "0";
+
+  flyingHearts(42);
+
+  setTimeout(() => {
+    overlay.classList.add("show");
+    typeLetter();
+    flyingHearts(24);
+  },1100);
+}
+
+function closeGift(event) {
+  event.stopPropagation();
+
+  clearTimeout(typingTimer);
+
+  overlay.classList.remove("show");
+
+  setTimeout(() => {
+    scene.classList.remove("opened");
+    hint.style.opacity = "1";
+    opened = false;
+  },700);
+}
+
+overlay.addEventListener("click",event => {
+  if (event.target === overlay) {
+    closeGift(event);
+  }
+});
+</script>
+
+</body>
+</html>
